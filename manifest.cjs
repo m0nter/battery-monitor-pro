@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const m=JSON.parse(fs.readFileSync('hacs.json','utf8'));
+assert.equal(m.filename,'battery-monitor-pro.js');
+assert.equal(m.name,'Battery Monitor Pro');
+assert.equal(m.homeassistant,'2026.12.0');
+assert.equal(m.content_in_root,true);
+assert.ok(fs.existsSync(m.filename));
+assert.ok(fs.existsSync('README.md'));
+console.log('Manifest OK');

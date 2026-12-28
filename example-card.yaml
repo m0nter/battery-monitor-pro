@@ -1,0 +1,12 @@
+type: custom:battery-monitor-pro
+title: Battery Monitor Pro
+entity_prefix: sensor.battery_emulator_f5bc_
+cell_count: auto
+columns: auto
+history_days: 7
+cell_unit: auto
+tolerance_mv: 1
+warning_mv: 15
+critical_mv: 30
+default_tab: cells
+language: pl

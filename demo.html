@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Battery Monitor Pro — demonstracja</title>
+<style>body{margin:0;padding:16px;background:#0b1417;color:#e5efec;font:14px system-ui}main{max-width:920px;margin:auto}p{color:#a1b5b4;line-height:1.5}button{font:inherit}</style>
+<main><p><strong>Tryb demonstracyjny</strong> — wszystkie wartości i historia są symulowane. Nie ma połączenia z Home Assistant.</p><battery-monitor-pro></battery-monitor-pro></main>
+<script src="battery-monitor-pro.js"></script><script>
+const p='sensor.battery_emulator_demo_',states={};
+function add(k,state,unit){states[p+k]={state:String(state),attributes:{unit_of_measurement:unit}}}
+for(let i=1;i<=96;i++)add('battery_voltage_cell'+i,i===7?4.024:i===65?4.045:4.04+(i%5)*.001,'V');
+const demo={event:'BATTERY_FULL Battery is fully charged',cell_voltage_delta:21,soc:100,battery_voltage:388,soc_real:100,total_capacity:50000,state_of_health:99,remaining_capacity:50000,temperature_min:8,remaining_capacity_real:50000,temperature_max:9,max_discharge_power:15000,stat_batt_power:0,max_charge_power:0,battery_current:0,balancing_active_cells:0,cell_max_voltage:4.045,balancing_status:'Ready',cell_min_voltage:4.024,charging_state:'Idle',limiting_factor:'Idle',bms_status:'ACTIVE',pause_status:'RUNNING',event_level:'EVENT_LEVEL_DEBUG',emulator_status:'OK',emulator_uptime:3312,cpu_temp:'unknown',software_version:'v13.8.0'};
+for(const [k,v] of Object.entries(demo))add(k,v);
+const card=document.querySelector('battery-monitor-pro');card.setConfig({type:'custom:battery-monitor-pro'});
+card.hass={states,callApi:async(method,url)=>{
+ const [route,query]=url.split('?'),start=Date.parse(decodeURIComponent(route.split('/')[2])),params=new URLSearchParams(query),end=Date.parse(params.get('end_time')),id=params.get('filter_entity_id'),base=Number(states[id]?.state);
+ if(!Number.isFinite(base))return [[]];
+ return [Array.from({length:120},(_,i)=>({last_changed:new Date(start+(end-start)*i/120).toISOString(),state:String(base+Math.sin(i/5)*(id.includes('battery_voltage_cell')?.004:Math.abs(base)*.01))}))];
+}};
+</script></html>
