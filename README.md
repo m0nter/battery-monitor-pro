@@ -1,4 +1,4 @@
-# Battery Monitor Pro 2.0.0
+# Battery Monitor Pro 2.0.1
 
 Samodzielna karta dashboardu Home Assistant do monitorowania Battery Emulator (m.in. RJXZS Ghost BMS, LilyGO). Polski interfejs, zero zewnętrznych bibliotek, wyłącznie odczyt danych. Nie zmienia MQTT, CAN, BMS ani konfiguracji Deye.
 
@@ -8,7 +8,7 @@ Samodzielna karta dashboardu Home Assistant do monitorowania Battery Emulator (m
 
 1. Rozpakuj paczkę projektu. Na GitHub utwórz **publiczne** repozytorium o nazwie `battery-monitor-pro` (np. https://github.com/new). Dodaj opis „Battery Emulator cell monitoring dashboard for Home Assistant”.
 2. Wgraj zawartość rozpakowanego katalogu do **głównego katalogu repozytorium**: plik JS, hacs.json, README, example-card.yaml oraz katalogi tests, .github (opcjonalnie demo.html). Nie wgrywaj samego ZIP-a ani nadrzędnego katalogu. Zatwierdź zmiany na main. Uwaga: .github jest ukryty w części menedżerów plików; możesz użyć GitHub Desktop lub git.
-3. Na GitHub wybierz Releases → Draft a new release. Utwórz tag `v2.0.0` wskazujący na main, opublikuj wydanie. Nie musisz dodawać osobnych plików do wydania — karta jest gotowym pojedynczym JS w katalogu głównym. Każda wersja musi zawierać manifest i JS.
+3. Na GitHub wybierz Releases → Draft a new release. Utwórz tag `v2.0.1` wskazujący na main, opublikuj wydanie. Nie musisz dodawać osobnych plików do wydania — karta jest gotowym pojedynczym JS w katalogu głównym. Każda wersja musi zawierać manifest i JS.
 4. W HA: Ustawienia → Marketplace → Dodaj z linku (Add from link). Połącz konto GitHub, jeśli HA o to poprosi. Wklej adres własnego repozytorium, wybierz Dashboard, jeśli typ nie zostanie rozpoznany. Otwórz Battery Monitor Pro → Instaluj.
 5. Odśwież przeglądarkę lub aplikację HA. Otwórz pulpit → Edytuj → Dodaj kartę → Battery Monitor Pro. Wybierz wykryty emulator i zapisz. Jeśli karta nie pojawi się w selektorze, dodaj kartę ręcznie i wklej poniższą konfigurację.
 6. Zalecany szeroki widok pulpitu (Panel / pojedyncza karta) lub sekcja na pełną szerokość. Na telefonie widok zachowuje osiem kolumn; profil słupków można przesuwać w poziomie.
@@ -22,7 +22,10 @@ Dla konkretnego urządzenia: użyj `example-card.yaml`. Nie trzeba podawać 96 e
 
 Marketplace rejestruje zasób karty. Jeśli go nie widać, sprawdź Ustawienia → Pulpity → Zasoby; typ zasobu powinien być JavaScript Module. Włącz tryb zaawansowany profilu, jeśli Zasoby są ukryte. Nie dodawaj duplikatu zasobu. Jeśli instalacja z Marketplace nie działa, awaryjnie skopiuj JS do /config/www/battery-monitor-pro.js i dodaj zasób /local/battery-monitor-pro.js jako moduł.
 
-Aktualizacja: zatwierdź zmianę JS oraz manifestu, utwórz nowe wydanie z kolejnym tagiem (np. v2.0.1); Marketplace wykrywa nowe wydania publicznego repozytorium. Nie trzeba zgłaszać projektu do globalnego katalogu, aby dodać go z linku. Workflow GitHub Actions sprawdza składnię, manifest i kryteria Marketplace; wynik pojawi się dopiero po publikacji.
+Aktualizacja: zatwierdź zmianę JS oraz manifestu, utwórz nowe wydanie z kolejnym tagiem (np. v2.0.2); Marketplace wykrywa nowe wydania publicznego repozytorium. Nie trzeba zgłaszać projektu do globalnego katalogu, aby dodać go z linku. Workflow GitHub Actions sprawdza składnię, manifest i kryteria Marketplace; wynik pojawi się dopiero po publikacji.
+
+## Zmiana w 2.0.1
+Kafelki mają dwa wiersze: numer i strzałka obok siebie, poniżej napięcie. Strzałka → zastępuje kreskę. Mapa ma mniejsze odstępy; na wąskim ekranie statystyki są w jednym rzędzie. Pozostałe zakładki bez zmian.
 
 ## Zakładki
 
@@ -52,7 +55,7 @@ Sprawdź, czy encje nie są wykluczone z Recorder. Zmiana wymaga sprawdzenia kon
 - columns: auto (maks. 8) lub 1–24.
 - cell_unit: auto / V / mV. Jeśli dostępna, używana jest jednostka encji; w przeciwnym razie wartości >10 traktowane są jako mV. Nieprawidłowe i zerowe napięcia są traktowane jako brak danych.
 - history_days: 7 domyślnie; 1–365.
-- tolerance_mv: 1; kreska dla odchylenia ±1 mV.
+- tolerance_mv: 1; strzałka → dla odchylenia ±1 mV.
 - warning_mv: 15; critical_mv: 30; kolory odchylenia od średniej (nie zabezpieczenia BMS).
 - default_tab: cells, summary, bars, history, diagnostics, settings.
 - language: pl (obecnie tylko polski).
