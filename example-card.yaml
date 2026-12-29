@@ -10,3 +10,6 @@ warning_mv: 15
 critical_mv: 30
 default_tab: cells
 language: pl
+
+# Optional: used_ah_entity: <verified exact sensor or number entity ID>
+# Optional: used_ah_allow_write: false  # only enable after verifying actual BMS write support
