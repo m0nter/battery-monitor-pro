@@ -1,7 +1,7 @@
-/* Battery Monitor Pro 2.0.2 — Lovelace card; optional explicitly configured number action */
+/* Battery Monitor Pro 2.0.3 — Lovelace card; optional explicitly configured number action */
 (() => {
 'use strict';
-const TAG='battery-monitor-pro', PREFIX='sensor.battery_emulator_', DAY=86400000;
+const VERSION='2.0.3', TAG='battery-monitor-pro', PREFIX='sensor.battery_emulator_', DAY=86400000;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=v=>v===null||v===undefined||String(v).trim()===''?null:Number.isFinite(Number(v))?Number(v):null;
 const fmt=(v,d=0)=>v===null||v===undefined?'—':Number(v).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -92,14 +92,14 @@ label{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}input,s
 /* Compact map: two rows per cell, without changing history or data handling. */
 .compact-map .cells{gap:3px}
 .compact-map .gridwrap{padding:1px}
-.compact-map .cell{padding:3px 1px;gap:1px;min-height:31px;border-radius:5px;line-height:1.05;grid-template-rows:auto auto}
-.cell-top{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;line-height:1}
+.compact-map .cell{appearance:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:center;width:100%;min-width:0;min-height:31px;padding:3px 1px;gap:1px;border-radius:5px;line-height:1.05;text-align:center}
+.compact-map .cell-top{display:flex;flex-flow:row nowrap;align-items:center;justify-content:center;gap:3px;white-space:nowrap;line-height:1;min-width:0}.compact-map .cell-top .id,.compact-map .cell-top .dir{display:inline-block;flex:none}
 .compact-map .cell .id{font-size:10px}
 .compact-map .cell .dir{font-size:11px;line-height:1}
-.compact-map .cell .v{font-size:clamp(10px,2.7cqw,14px);line-height:1.05}
+.compact-map .cell .v{display:block;font-size:12px;font-size:clamp(10px,2.7cqw,14px);line-height:1.05;white-space:nowrap}
 .compact-map .legend{margin-top:7px;gap:5px 9px;font-size:10px}
 .compact-map main>p.muted{margin:5px 0 0;font-size:10px}
-.compact-map h2{margin-bottom:5px}
+.compact-map h2{margin-bottom:5px}.compact-map .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 8px}
 @container(max-width:480px){
  .compact-map .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0 8px}
  .compact-map .metric{padding:5px 3px;border-radius:6px;text-align:center}
@@ -110,6 +110,8 @@ label{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}input,s
  .compact-map .cell .v{font-size:clamp(9px,2.9cqw,12px)}
 }
 @media(max-width:480px){
+ .compact-map .metric{padding:5px 3px;border-radius:6px;text-align:center}.compact-map .metric small{font-size:9px;min-height:0;white-space:nowrap}.compact-map .metric b{font-size:clamp(10px,3.3vw,15px);white-space:nowrap;line-height:1.25}.compact-map .metric em{font-size:9px;line-height:1.1}
+ .compact-map .cell .id{font-size:9px}.compact-map .cell .v{font-size:clamp(9px,2.9vw,12px)}
  .shell.compact-map{padding:8px}
  .compact-map .brand{font-size:17px}
  .compact-map .sub{font-size:10px}
@@ -122,6 +124,7 @@ label{display:grid;gap:5px;font-size:12px;color:var(--muted);min-width:0}input,s
 `;
 class BatteryMonitorPro extends HTMLElement{
  constructor(){super();this.attachShadow({mode:'open'});this.cfg={...defaults};this.tab='cells';this.historyBack='cells';this.range='7d';this.from='';this.to='';this.selected='';this.data=null;this.loading=false;this.error='';this.token=0;this.barMode='voltage';this.seen=new Map();this.runtimePrefix='';this._signature='';this._pending=false;this._baseCfg=null;this._prefKey=null;this._draft=null;this._saveMessage='';this._saveError='';this._ahInput=null;this._ahScope='';this._ahMessage='';this._ahBusy=false;}
+ static get version(){return VERSION;}
  static getConfigElement(){return document.createElement('battery-monitor-pro-editor');}
  static getStubConfig(){return {type:'custom:'+TAG,entity_prefix:'auto',cell_count:'auto',columns:'auto',history_days:7,language:'pl'};}
  setConfig(config){
@@ -278,7 +281,7 @@ class BatteryMonitorPro extends HTMLElement{
   const active=this.shadowRoot.activeElement, focus=active?.dataset?.focus;
   const s=m.stats, prefixName=m.prefix.replace(PREFIX,'').replace(/_$/,'');
   const status=m.count?(s.n===m.count?'Odczyty '+s.n+'/'+m.count:'Dostępne '+s.n+'/'+m.count):'Brak danych';
-  this.shadowRoot.innerHTML='<style>'+css+'</style><div class="shell '+(this.tab==='cells'?'compact-map':'')+'"><div class="head"><div><div class="brand">'+esc(this.cfg.title)+'</div><div class="sub">Battery Emulator'+(prefixName?' · '+esc(prefixName):'')+(m.count?' · '+m.count+'S':'')+'</div></div><div class="status '+(s.n!==m.count||!m.count?'partial':'')+'">'+esc(status)+'</div></div><nav aria-label="Zakładki">'+Object.entries(labels).map(([k,v])=>'<button data-tab="'+k+'" data-focus="tab-'+k+'" class="'+(this.tab===k?'active':'')+'" aria-pressed="'+(this.tab===k)+'">'+v+'</button>').join('')+'</nav><main>'+(this.tab==='settings'?this.settings(m):!m.prefix||!m.count?this.noData(m):this.tab==='summary'?this.summary(m):this.tab==='cells'?this.grid(m):this.tab==='bars'?this.bars(m):this.tab==='history'?this.history(m):this.tab==='diagnostics'?this.diagnostics(m):this.settings(m))+'</main></div>';
+  this.shadowRoot.innerHTML='<style>'+css+'</style><div class="shell '+(this.tab==='cells'?'compact-map':'')+'" data-bmp-version="'+VERSION+'"><div class="head"><div><div class="brand">'+esc(this.cfg.title)+'</div><div class="sub">Battery Emulator'+(prefixName?' · '+esc(prefixName):'')+(m.count?' · '+m.count+'S':'')+' · v'+VERSION+'</div></div><div class="status '+(s.n!==m.count||!m.count?'partial':'')+'">'+esc(status)+'</div></div><nav aria-label="Zakładki">'+Object.entries(labels).map(([k,v])=>'<button data-tab="'+k+'" data-focus="tab-'+k+'" class="'+(this.tab===k?'active':'')+'" aria-pressed="'+(this.tab===k)+'">'+v+'</button>').join('')+'</nav><main>'+(this.tab==='settings'?this.settings(m):!m.prefix||!m.count?this.noData(m):this.tab==='summary'?this.summary(m):this.tab==='cells'?this.grid(m):this.tab==='bars'?this.bars(m):this.tab==='history'?this.history(m):this.tab==='diagnostics'?this.diagnostics(m):this.settings(m))+'</main></div>';
   this.bind(m);
   this.shadowRoot.querySelector('nav').scrollLeft=oldnav;
   if(this.shadowRoot.querySelector('.barscroll'))this.shadowRoot.querySelector('.barscroll').scrollLeft=oldbars;
@@ -296,7 +299,7 @@ class BatteryMonitorPro extends HTMLElement{
   const input=(key,type='text',extra='')=>'<input data-pref="'+key+'" type="'+type+'" value="'+esc(c[key])+'" '+extra+'>';
   const label=(title,body)=>'<label>'+title+body+'</label>';
   const sources=[['auto','Automatycznie'],...Array.from(new Set([...m.available.keys(),...(c.entity_prefix!=='auto'?[c.entity_prefix]:[])])).map(p=>[p,p.replace(PREFIX,'').replace(/_$/,'')+' · '+(m.available.get(p)?.size??0)+' encji'])];
-  return '<h2>Konfiguracja</h2><form data-pref-form novalidate><div class="form settings-fields">'
+  return '<div class="between"><h2>Konfiguracja</h2><small>Wersja karty: '+VERSION+'</small></div><form data-pref-form novalidate><div class="form settings-fields">'
    +label('Battery Emulator',select('entity_prefix',sources))
    +label('Liczba ogniw (auto lub 1–2048)',input('cell_count'))
    +label('Kolumny (auto lub 1–24)',input('columns'))
@@ -394,6 +397,7 @@ class BatteryMonitorProEditor extends HTMLElement{
  }
 }
 if(!customElements.get(TAG))customElements.define(TAG,BatteryMonitorPro);
+else if(customElements.get(TAG).version!==VERSION)console.warn('[Battery Monitor Pro '+VERSION+'] Wykryto wcześniej załadowaną inną wersję karty. Sprawdź duplikaty zasobów HA i przeładuj stronę.');
 if(!customElements.get(TAG+'-editor'))customElements.define(TAG+'-editor',BatteryMonitorProEditor);
 window.customCards=window.customCards||[];
 if(!window.customCards.some(c=>c.type===TAG))window.customCards.push({type:TAG,name:'Battery Monitor Pro',description:'Mapa ogniw, wykres, historia i diagnostyka Battery Emulator',preview:true});

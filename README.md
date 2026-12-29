@@ -1,4 +1,4 @@
-# Battery Monitor Pro 2.0.2
+# Battery Monitor Pro 2.0.3
 
 Samodzielna karta dashboardu Home Assistant do monitorowania Battery Emulator (m.in. RJXZS Ghost BMS, LilyGO). Polski interfejs, zero zewnętrznych bibliotek. Domyślnie odczyt danych; opcjonalny zapis licznika Ah wyłącznie przez jawnie skonfigurowaną encję HA. Nie wysyła bezpośrednio poleceń MQTT/CAN ani nie zmienia konfiguracji Deye.
 
@@ -8,7 +8,7 @@ Samodzielna karta dashboardu Home Assistant do monitorowania Battery Emulator (m
 
 1. Rozpakuj paczkę projektu. Na GitHub utwórz **publiczne** repozytorium o nazwie `battery-monitor-pro` (np. https://github.com/new). Dodaj opis „Battery Emulator cell monitoring dashboard for Home Assistant”.
 2. Wgraj zawartość rozpakowanego katalogu do **głównego katalogu repozytorium**: plik JS, hacs.json, README, example-card.yaml oraz katalogi tests, .github (opcjonalnie demo.html). Nie wgrywaj samego ZIP-a ani nadrzędnego katalogu. Zatwierdź zmiany na main. Uwaga: .github jest ukryty w części menedżerów plików; możesz użyć GitHub Desktop lub git.
-3. Na GitHub wybierz Releases → Draft a new release. Utwórz tag `v2.0.2` wskazujący na main, opublikuj wydanie. Nie musisz dodawać osobnych plików do wydania — karta jest gotowym pojedynczym JS w katalogu głównym. Każda wersja musi zawierać manifest i JS.
+3. Na GitHub wybierz Releases → Draft a new release. Utwórz tag `v2.0.3` wskazujący na main, opublikuj wydanie. Nie musisz dodawać osobnych plików do wydania — karta jest gotowym pojedynczym JS w katalogu głównym. Każda wersja musi zawierać manifest i JS.
 4. W HA: Ustawienia → Marketplace → Dodaj z linku (Add from link). Połącz konto GitHub, jeśli HA o to poprosi. Wklej adres własnego repozytorium, wybierz Dashboard, jeśli typ nie zostanie rozpoznany. Otwórz Battery Monitor Pro → Instaluj.
 5. Odśwież przeglądarkę lub aplikację HA. Otwórz pulpit → Edytuj → Dodaj kartę → Battery Monitor Pro. Wybierz wykryty emulator i zapisz. Jeśli karta nie pojawi się w selektorze, dodaj kartę ręcznie i wklej poniższą konfigurację.
 6. Zalecany szeroki widok pulpitu (Panel / pojedyncza karta) lub sekcja na pełną szerokość. Na telefonie widok zachowuje osiem kolumn; profil słupków można przesuwać w poziomie.
@@ -22,9 +22,15 @@ Dla konkretnego urządzenia: użyj `example-card.yaml`. Nie trzeba podawać 96 e
 
 Marketplace rejestruje zasób karty. Jeśli go nie widać, sprawdź Ustawienia → Pulpity → Zasoby; typ zasobu powinien być JavaScript Module. Włącz tryb zaawansowany profilu, jeśli Zasoby są ukryte. Nie dodawaj duplikatu zasobu. Jeśli instalacja z Marketplace nie działa, awaryjnie skopiuj JS do /config/www/battery-monitor-pro.js i dodaj zasób /local/battery-monitor-pro.js jako moduł.
 
-Aktualizacja: zatwierdź zmianę JS oraz manifestu, utwórz nowe wydanie z kolejnym tagiem (np. v2.0.3); Marketplace wykrywa nowe wydania publicznego repozytorium. Nie trzeba zgłaszać projektu do globalnego katalogu, aby dodać go z linku. Workflow GitHub Actions sprawdza składnię, manifest i kryteria Marketplace; wynik pojawi się dopiero po publikacji.
+Aktualizacja: zatwierdź zmianę JS oraz manifestu, utwórz nowe wydanie z kolejnym tagiem (np. v2.0.4); Marketplace wykrywa nowe wydania publicznego repozytorium. Nie trzeba zgłaszać projektu do globalnego katalogu, aby dodać go z linku. Workflow GitHub Actions sprawdza składnię, manifest i kryteria Marketplace; wynik pojawi się dopiero po publikacji.
 
-## Zmiany w 2.0.2 — wydanie zbiorcze
+## Zmiany w 2.0.3 — wydanie zbiorcze
+- Wzmocniono układ kompaktowy mapy: dokładnie dwa wiersze na ogniwo, numer i strzałka w jednym rzędzie, pomiar w drugim. Przy 96S automatycznie 8×12; cztery statystyki w jednym rzędzie.
+- W nagłówku i Ustawieniach widać rzeczywistą wersję załadowanej karty. Jeśli nadal brak napisu v2.0.3, sprawdź tag wydania, odśwież aplikację i usuń ewentualny duplikat starego zasobu (nie usuwaj działającego zasobu Marketplace).
+- Zapewniono zapasowe reguły CSS dla wąskich ekranów, także bez zapytań kontenerowych.
+- Testy przeglądarkowe sprawdzają faktyczne położenie numeru, strzałki i napięcia, układ 8×12 przy szerokościach 320–920 px i są uruchamiane również w GitHub Actions.
+- Wszystkie wcześniejsze funkcje i poprawki są zawarte w tym wydaniu.
+
 - W zakładce **Ustawienia**: odczyt zużytych Ah, automatyczne wykrywanie jednoznacznego licznika i opcjonalny zapis do potwierdzonej encji HA. Brak zapisu lokalnego licznika i osobnej zakładki Specjalne.
 - Czas pracy w Diagnostyce: sekundy, minuty i sekundy, godziny/minuty/sekundy lub dni/godziny/minuty/sekundy.
 - Nie zgaduje wartości Ah z Wh, SOC ani z sumarycznego licznika rozładowania. Nie wysyła nieznanych poleceń CAN/MQTT. Więcej szczegółów w sekcji Korekta licznika Ah.
@@ -91,7 +97,7 @@ Sprawdź, czy encje nie są wykluczone z Recorder. Zmiana wymaga sprawdzenia kon
 Brak informacji o numerach balansowanych ogniw w przesłanych encjach: karta nie zgaduje ich tożsamości. Sensor SOH oraz pojemności to dane raportowane, nie wynik pomiaru pojemności. Czas pracy jest formatowany w Diagnostyce, np. 59 s, 1 min 0 s, 1 h 0 min 0 s, 1 d 0 h 0 min 0 s; brak lub błędne dane to —. Jednostki są odczytywane z atrybutów HA; przy braku jednostki czasu używane są sekundy.
 
 ## Weryfikacja
-Sprawdzono składnię JS, manifest, warunkową ścieżkę zapisu (wyłącznie symulowany HA), walidację, lokalny zapis ustawień widoku (nie Ah), formatowanie czasu pracy i test logiki Node.js z symulowanymi 96 sensorami, 17 celami historii, konwersją jednostek i źródłami historii średniej. Test przeglądarkowy (tests/browser.cjs) jest dołączony, ale nie został wykonany z powodu braku działającej przeglądarki w środowisku testowym. Instalacja na rzeczywistym Home Assistant 2026.12.3, zapis do rzeczywistego BMS oraz walidacja Marketplace pozostają do sprawdzenia. Jeśli tag v2.0.2 już opublikowano, Marketplace może nie wykryć zmiany pod tym samym numerem. Test logiki: `node tests/logic.cjs`. Test przeglądarkowy: zainstaluj Playwright, uruchom Chromium i wykonaj `node tests/browser.cjs` (opcjonalna zmienna CHROMIUM_PATH). Instrukcje zgodne z dokumentacją z 28.12.2026:
+Sprawdzono składnię JS, manifest, warunkową ścieżkę zapisu (wyłącznie symulowany HA), walidację, lokalny zapis ustawień widoku (nie Ah), formatowanie czasu pracy i test logiki Node.js z symulowanymi 96 sensorami, 17 celami historii, konwersją jednostek i źródłami historii średniej. Test przeglądarkowy (tests/browser.cjs) jest dołączony, ale nie został wykonany lokalnie z powodu braku działającej przeglądarki w środowisku testowym. W repozytorium GitHub nowy workflow uruchomi go w Chromium i dołączy zrzuty ekranów. Instalacja na rzeczywistym Home Assistant 2026.12.3, zapis do rzeczywistego BMS oraz walidacja Marketplace pozostają do sprawdzenia. Jeśli tag v2.0.3 był już opublikowany, Marketplace może nie wykryć zmiany pod tym samym numerem. Sprawdź nagłówek karty po aktualizacji. Test logiki: `node tests/logic.cjs`. Test przeglądarkowy: zainstaluj Playwright, uruchom Chromium i wykonaj `node tests/browser.cjs` (opcjonalna zmienna CHROMIUM_PATH). Instrukcje zgodne z dokumentacją z 28.12.2026:
 - https://www.home-assistant.io/integrations/marketplace/
 - https://contributors.home-assistant.io/marketplace/guides/dashboard/
 - https://contributors.home-assistant.io/marketplace/reference/hacs-json/

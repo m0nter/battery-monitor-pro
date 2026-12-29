@@ -1,6 +1,12 @@
 # Changelog
 
-## 2.0.2 — consolidated release
+## 2.0.3 — consolidated release
+- Reinforced compact cell map: two rows, inline cell number and arrow, voltage below, automatic 8×12 for 96 cells, four statistics in one row.
+- Visible running card version in header and Settings; warn about a previously registered older resource.
+- Added compact layout regression tests and Chromium geometry checks in CI.
+- Includes every feature and fix from 2.0.2.
+
+## 2.0.2 — previous consolidated release
 - Moved used Ah sensor discovery and explicitly configured optional HA number action into Settings; removed the Special tab and local Ah persistence.
 - Human-readable uptime with exact seconds/minutes/hours/days thresholds; missing/invalid values show a dash.
 - No direct CAN/MQTT commands, no SOC overrides; explicit confirmation, HA admin, entity scope, Ah unit, range and step checks.

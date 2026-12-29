@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Battery Monitor Pro — demonstracja</title>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Battery Monitor Pro 2.0.3 — demonstracja</title>
 <style>body{margin:0;padding:16px;background:#0b1417;color:#e5efec;font:14px system-ui}main{max-width:920px;margin:auto}p{color:#a1b5b4;line-height:1.5}button{font:inherit}</style>
 <main><p><strong>Tryb demonstracyjny</strong> — wszystkie wartości i historia są symulowane. Nie ma połączenia z Home Assistant.</p><battery-monitor-pro></battery-monitor-pro></main>
-<script src="battery-monitor-pro.js"></script><script>
+<script src="battery-monitor-pro.js?v=2.0.3"></script><script>
 const p='sensor.battery_emulator_demo_',states={};
 function add(k,state,unit){states[p+k]={state:String(state),attributes:{unit_of_measurement:unit}}}
 for(let i=1;i<=96;i++)add('battery_voltage_cell'+i,i===7?4.024:i===65?4.045:4.04+(i%5)*.001,'V');
