@@ -22,6 +22,26 @@ require('node:fs').mkdirSync('images',{recursive:true});
  });
  const card=page.locator('battery-monitor-pro');const cell=card.locator('.cell');
  assert.equal(await cell.count(),96);
+ assert.equal(await card.locator('.shell').getAttribute('data-bmp-version'),'2.0.3');
+ assert.match(await card.locator('.sub').textContent(),/v2\.0\.3/);
+ assert.equal(await card.locator('nav button').count(),6);
+ // Check actual geometry, not only markup. Simulate several narrow phones.
+ for(const width of [320,360,390,430,920]){
+  await page.setViewportSize({width,height:900});
+  const layout=await card.evaluate(el=>{
+   const r=el.shadowRoot,tiles=[...r.querySelectorAll('.cell')],grid=r.querySelector('.cells');
+   const rect=t=>t.getBoundingClientRect(),rows=new Set(tiles.map(t=>Math.round(rect(t).top))).size;
+   return {cols:getComputedStyle(grid).gridTemplateColumns.split(/\s+/).length,rows,
+    maxHeight:Math.max(...tiles.map(t=>rect(t).height)),
+    compact:tiles.every(t=>{const [top,v]=t.children, [id,arrow]=top.children;
+    return t.children.length===2&&Math.abs(rect(id).top-rect(arrow).top)<3&&rect(v).top>=rect(top).bottom-1&&rect(v).right<=rect(t).right+1&&rect(v).left>=rect(t).left-1;
+    }),stats:getComputedStyle(r.querySelector('.metrics')).gridTemplateColumns.split(/\s+/).length};
+  });
+  assert.equal(layout.cols,8,JSON.stringify(layout));assert.equal(layout.rows,12);
+  assert.equal(layout.compact,true,JSON.stringify(layout));assert.equal(layout.stats,4);
+  assert.ok(layout.maxHeight<=40,JSON.stringify(layout));
+ }
+ await page.setViewportSize({width:920,height:1150});
  assert.equal(await cell.nth(6).locator('.dir').textContent(),'↓');
  assert.equal(await cell.nth(64).locator('.dir').textContent(),'↑');
  assert.equal(await cell.nth(6).locator('.v').textContent(),'4,024');
@@ -62,6 +82,7 @@ require('node:fs').mkdirSync('images',{recursive:true});
  assert.equal(await card.locator('nav [data-tab="special"]').count(),0);
  await card.locator('nav [data-tab="settings"]').click();
  assert.match(await card.locator('main').textContent(),/Korekta zużytej pojemności BMS/);
+ assert.match(await card.locator('main').textContent(),/Wersja karty: 2\.0\.3/);
  assert.match(await card.locator('main').textContent(),/Brak wykrytej encji/);
  assert.equal(await card.locator('[data-ah-write]').isDisabled(),true);
  assert.equal(await card.locator('[data-ah-input]').isDisabled(),true);

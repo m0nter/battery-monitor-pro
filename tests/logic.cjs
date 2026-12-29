@@ -10,6 +10,7 @@ const ctx={HTMLElement:Element,customElements:{get:k=>registry.get(k),define:(k,
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('battery-monitor-pro.js','utf8'),ctx);
 const Card=registry.get('battery-monitor-pro');
+assert.equal(Card.version,'2.0.3');
 const p='sensor.battery_emulator_f5bc_',states={};
 for(let i=1;i<=96;i++)states[p+'battery_voltage_cell'+i]={state:i===7?'4.024':i===65?'4.045':'4.042',attributes:{unit_of_measurement:'V'}};
 states[p+'soc']={state:'100',attributes:{unit_of_measurement:'%'}};
@@ -26,12 +27,23 @@ assert.equal(m.count,96);assert.equal(m.stats.n,96);assert.equal(m.stats.min.n,7
 assert.equal(card.direction(m.cells[6],m.stats)[0],'↓');assert.equal(card.direction(m.cells[64],m.stats)[0],'↑');assert.equal(card.direction(m.cells[0],m.stats)[0],'→');
 assert.equal((card.grid(m).match(/data-cell=/g)||[]).length,96);
 assert.equal((card.grid(m).match(/class="cell-top"/g)||[]).length,96);
+assert.match(card.grid(m),/Mapa ogniw · 8 × 12/);
+assert.match(card.grid(m),/--cols:8;/);
+const tileMarkup=[...card.grid(m).matchAll(/<button class="cell [^>]*>(.*?)<\/button>/g)].map(x=>x[1]);
+assert.equal(tileMarkup.length,96);
+for(const [i,tile] of tileMarkup.entries()){
+ assert.match(tile,/^<span class="cell-top"><span class="id">#\d+<\/span><span class="dir [^"]+" aria-hidden="true">[↑↓→·]<\/span><\/span><span class="v">[^<]+<\/span>$/,String(i+1));
+}
 assert.ok(card.grid(m).includes('<span class="cell-top"><span class="id">#01</span><span class="dir neutral" aria-hidden="true">→</span></span><span class="v">'));
 assert.equal((card.bars(m).match(/data-cell=/g)||[]).length,96);
 // Regression: min is often also warn/critical. Severity CSS must not replace its blue fill.
 const cssSource=fs.readFileSync('battery-monitor-pro.js','utf8');
 assert.match(card.classes(m.cells[6],m.stats),/min.*warn/);
 assert.match(card.classes(m.cells[64],m.stats),/max/);
+assert.match(cssSource,/\.compact-map \.cell\{[^}]*grid-template-rows:auto auto/);
+assert.match(cssSource,/\.compact-map \.cell-top\{[^}]*flex-flow:row nowrap/);
+assert.match(cssSource,/data-bmp-version=/);
+assert.match(card.settings(m),/Wersja karty: 2\.0\.3/);
 assert.ok(cssSource.includes('.bar.min i{background:var(--blue)}'));
 assert.ok(cssSource.includes('.bar.max i{background:var(--amber)}'));
 assert.ok(cssSource.includes('.bar.warn:not(.min):not(.max) i'));
@@ -93,7 +105,7 @@ states[p+'battery_voltage_cell96'].state='4042';states[p+'battery_voltage_cell96
 delete states[p+'battery_voltage_cell96'];card.hass=hass;assert.equal(card.model().count,96);
 states[p+'cell_count']={state:'100'};assert.equal(card.model().count,100);delete states[p+'cell_count'];
 card.selected=p+'battery_voltage_cell7';card.range='7d';await card.load();assert.equal(calls[0].method,'GET');assert.match(calls[0].url,/cell7/);assert.equal(card.data.end-card.data.start,7*86400000);assert.equal(card.data.rows[1].v,null);assert.match(card.historyChart(card.data),/<svg/);
-for(const [r,hours] of [['1h',1],['8h',8],['24h',24]]){
+for(const [r,hours] of [['1h',1],['8h',8],['24h',24],['7d',168],['30d',720],['90d',2160]]){
  card.range=r;await card.load();assert.equal(card.data.end-card.data.start,hours*3600000);
  assert.match(card.history(card.model()),new RegExp('data-range="'+r+'"'));
 }
@@ -161,5 +173,6 @@ assert.match(ah.diagnostics(ah.model()),/1 h 29 min 41 s/);
 delete ahStates[p+'emulator_uptime'];assert.equal(ah.value('emulator_uptime',ah.model()),'—');
 console.log('PASS: uptime seconds, minutes, hours, days, boundaries, unit conversion and unavailable states.');
 assert.equal(Card.getStubConfig().type,'custom:battery-monitor-pro');assert.ok(Card.getConfigElement());
+console.log('PASS: 96 compact two-row tiles, eight columns, version marker, all time presets.');
 console.log('PASS: auto discovery, count sensor, missing cells, mV conversion, stats, arrows, 96 grid and bars, escaping, read-only history, range, data gaps, multiple sources, editor registration, hourly ranges, settings save/reload/reset, validation and storage failure, min/max thresholds at 15/30 mV in both chart modes.');
 })().catch(e=>{console.error(e);process.exit(1);});
